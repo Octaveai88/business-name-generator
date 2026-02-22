@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Name Generator | Octave</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 2rem;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 0.5rem; color: #00d4ff; }
+        .subtitle { text-align: center; color: #888; margin-bottom: 2rem; }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        label { display: block; margin-bottom: 0.5rem; color: #ccc; }
+        input, select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        input:focus, select:focus { outline: none; border-color: #00d4ff; }
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: scale(1.02); }
+        #result { margin-top: 2rem; display: none; }
+        .names-list {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .name-item {
+            background: rgba(0,212,255,0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .name-number {
+            color: #00d4ff;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .footer { text-align: center; margin-top: 2rem; color: #666; font-size: 0.9rem; }
+        .nav { display: flex; gap: 1rem; justify-content: center; margin-bottom: 1rem; }
+        .nav a { color: #00d4ff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="index.html">Calculator</a> | <a href="#">Generator</a>
+        </div>
+        <h1>∞ Business Name Generator</h1>
+        <p class="subtitle">Generate names with optimal numerology</p>
+        
+        <div class="card">
+            <label>Target Number (1-9):</label>
+            <select id="targetNumber">
+                <option value="1">1 - The Pioneer (Leadership, Independence)</option>
+                <option value="2">2 - The Diplomat (Partnership, Balance)</option>
+                <option value="3">3 - The Creator (Expression, Creativity)</option>
+                <option value="4">4 - The Builder (Stability, Hard Work)</option>
+                <option value="5">5 - The Adventurer (Freedom, Change)</option>
+                <option value="6">6 - The Nurturer (Responsibility, Community)</option>
+                <option value="7">7 - The Seeker (Wisdom, Analysis)</option>
+                <option value="8">8 - The Achiever (Power, Abundance)</option>
+                <option value="9">9 - The Humanitarian (Compassion, Transformation)</option>
+            </select>
+            
+            <label>Keywords (optional):</label>
+            <input type="text" id="keywords" placeholder="e.g., tech, consulting, media" />
+            
+            <button onclick="generate()">Generate Names</button>
+            
+            <div id="result">
+                <div class="names-list" id="namesList"></div>
+            </div>
+        </div>
+        
+        <p class="footer">Built by Octave | 1241650 BC Ltd.</p>
+    </div>
+
+    <script>
+        const chaldean = {
+            'a':1,'i':1,'j':1,'q':1,'y':1,
+            'b':2,'k':2,'r':2,
+            'c':3,'g':3,'l':3,'s':3,
+            'd':4,'m':4,'t':4,
+            'e':5,'h':5,'n':5,'x':5,
+            'u':6,'v':6,'w':6,
+            'o':7,'z':7,
+            'f':8,'p':8
+        };
+        
+        const prefixes = ['Nova', 'Apex', 'Prime', 'Elite', 'Pro', 'First', 'Top', 'Star', 'Peak', 'Ultra', 'Max', 'Alpha', 'Omega', 'Vertex', 'Pinnacle', 'Zenith', 'Core', 'Next', 'Flow', 'Wave'];
+        const suffixes = ['Tech', 'Sys', 'Works', 'Lab', 'Hub', 'Group', 'Force', 'Venture', 'Solutions', 'Services', 'Consulting', 'Agency', 'Studio', 'House', 'Partners', 'Co', 'Global', 'Digital', 'Smart', 'Flow'];
+        
+        function calculateNumber(name) {
+            const clean = name.toLowerCase().replace(/[^a-z]/g, '');
+            let total = 0;
+            for (let char of clean) {
+                total += chaldean[char] || 0;
+            }
+            while (total > 9 && total !== 11 && total !== 22 && total !== 33) {
+                total = total.toString().split('').reduce((a, b) => a + parseInt(b), 0);
+            }
+            return total;
+        }
+        
+        function generate() {
+            const target = parseInt(document.getElementById('targetNumber').value);
+            const keywords = document.getElementById('keywords').value.toLowerCase().replace(/[^a-z]/g, '').split(',').filter(k => k);
+            
+            let names = [];
+            
+            // Generate combinations
+            for (let prefix of prefixes) {
+                for (let suffix of suffixes) {
+                    const name = prefix + suffix;
+                    const num = calculateNumber(name);
+                    if (num === target) {
+                        names.push(name);
+                    }
+                }
+            }
+            
+            // Add keyword variations if provided
+            if (keywords.length > 0) {
+                for (let kw of keywords) {
+                    if (kw.length >= 2) {
+                        for (let prefix of prefixes) {
+                            const name = prefix + kw.charAt(0).toUpperCase() + kw.slice(1);
+                            const num = calculateNumber(name);
+                            if (num === target && !names.includes(name)) {
+                                names.push(name);
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Shuffle and limit
+            names = names.sort(() => Math.random() - 0.5).slice(0, 12);
+            
+            const list = document.getElementById('namesList');
+            list.innerHTML = names.map(name => `
+                <div class="name-item">
+                    <span>${name}</span>
+                    <span class="name-number">${calculateNumber(name)}</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
